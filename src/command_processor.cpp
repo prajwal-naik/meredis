@@ -87,10 +87,15 @@ std::string CommandProcessor::process(const std::string& input) {
     if (command == "TTL") {
         if (tokens.size() != 2) return "ERROR: Incorrect number of parameters.\nUsage: TTL <key>";
         const std::string& key = tokens.at(1);
-        const double res = store_.ttl(key).count();
-        if (res < -1.5) return "(nil)";
-        if (res < 0)    return "-1";
-        return std::to_string(res);
+        const TtlResult ttl = store_.ttl(key);
+
+        if (ttl.status() == TtlResult::Status::NO_KEY) {
+            return "(nil)";
+        }
+        if (ttl.status() == TtlResult::Status::NO_EXPIRY) {
+            return "-1";
+        }
+        return std::to_string(ttl.remaining_seconds());
     }
 
     if (command == "PERSIST") {

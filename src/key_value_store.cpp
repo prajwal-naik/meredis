@@ -47,23 +47,26 @@ bool KeyValueStore::expire(const std::string& key, const int seconds) {
     return true;
 }
 
-std::chrono::duration<double> KeyValueStore::ttl(const std::string& key) {
+TtlResult KeyValueStore::ttl(const std::string& key) {
     if (!exists(key)) {
-        return std::chrono::duration<double>(-2);
+        return TtlResult(TtlResult::Status::NO_KEY, std::chrono::duration<double>(-1));
     }
     if(expiry_.find(key) == expiry_.end()) {
-        return std::chrono::duration<double>(-1);
+        return TtlResult(TtlResult::Status::NO_EXPIRY, std::chrono::duration<double>(-1));
     }
     const auto now = std::chrono::steady_clock::now();
-    const auto remaining = expiry_[key] - now;
+    const auto remaining = std::chrono::duration<double>(expiry_[key] - now);
 
     if (remaining.count() <= 0) {
         store_.erase(key);
         expiry_.erase(key);
-        return std::chrono::duration<double>(-2);
+        return TtlResult(
+            TtlResult::Status::NO_KEY, 
+            std::chrono::duration<double>(-1)
+    );
     }
 
-    return remaining;
+    return TtlResult(TtlResult::Status::HAS_EXPIRY, remaining);
 }
 
 bool KeyValueStore::persist(const std::string& key) {

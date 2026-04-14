@@ -12,6 +12,7 @@ add_library(
     mini_redis_lib
     src/key_value_store.cpp
     src/command_processor.cpp
+    src/server.cpp
 )   
 target_include_directories(mini_redis_lib PUBLIC include)
 
@@ -31,6 +32,7 @@ FetchContent_MakeAvailable(googletest)
 add_executable(mini_redis_tests
     tests/key_value_store_test.cpp
     tests/command_processor_test.cpp
+    tests/key_value_store_expiry_test.cpp
 )
 target_link_libraries(mini_redis_tests PRIVATE mini_redis_lib GTest::gtest_main)
 
